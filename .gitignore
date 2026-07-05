@@ -1,0 +1,82 @@
+# .gitignore for AI Video Assistant project
+# Ignore virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Test / coverage
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs, databases
+*.log
+*.sqlite3
+
+# Environment files (secrets)
+.env
+.env.*
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Downloaded audio/video and temporary outputs
+downloades/
+downloads/
+output/
+outputs/
+*.wav
+*.mp3
+*.m4a
+
+# Large model/checkpoint files
+models/
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.ckpt
+
+# Hugging Face / cache folders
+.cache/
+.cache/huggingface/
+.cache/torch/
+.huggingface/
+
+# Chroma / vector DB files
+chromadb/
+chroma/
+chroma_db/
+*.db
+
+# Misc
+*.bak
+*.tmp
+*.swp
