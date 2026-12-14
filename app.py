@@ -1,3 +1,6 @@
+import static_ffmpeg
+static_ffmpeg.add_paths()
+
 import streamlit as st
 import time
 from dotenv import load_dotenv
@@ -387,33 +390,49 @@ if run_btn:
             transcript = transcribe_all(chunks, language)
             update_step("transcript", "done")
 
-            update_step("title", "active")
-            title = generate_title(transcript)
-            update_step("title", "done")
+            if not transcript.strip():
+                update_step("title", "pending")
+                update_step("summary", "pending")
+                update_step("extract", "pending")
+                update_step("rag", "pending")
 
-            update_step("summary", "active")
-            summary = summarize(transcript)
-            update_step("summary", "done")
+                st.session_state.result = {
+                    "title": "Untitled Meeting (No Speech Detected)",
+                    "transcript": "[No speech detected]",
+                    "summary": "No summary available because no speech was detected in the audio.",
+                    "action_items": "No action items found.",
+                    "key_decisions": "No key decisions found.",
+                    "open_questions": "No open questions found.",
+                    "rag_chain": None,
+                }
+            else:
+                update_step("title", "active")
+                title = generate_title(transcript)
+                update_step("title", "done")
 
-            update_step("extract", "active")
-            action_items  = extract_action_items(transcript)
-            decisions     = extract_key_decisions(transcript)
-            questions     = extract_questions(transcript)
-            update_step("extract", "done")
+                update_step("summary", "active")
+                summary = summarize(transcript)
+                update_step("summary", "done")
 
-            update_step("rag", "active")
-            rag_chain = build_rag_chain(transcript)
-            update_step("rag", "done")
+                update_step("extract", "active")
+                action_items  = extract_action_items(transcript)
+                decisions     = extract_key_decisions(transcript)
+                questions     = extract_questions(transcript)
+                update_step("extract", "done")
 
-            st.session_state.result = {
-                "title": title,
-                "transcript": transcript,
-                "summary": summary,
-                "action_items": action_items,
-                "key_decisions": decisions,
-                "open_questions": questions,
-                "rag_chain": rag_chain,
-            }
+                update_step("rag", "active")
+                rag_chain = build_rag_chain(transcript)
+                update_step("rag", "done")
+
+                st.session_state.result = {
+                    "title": title,
+                    "transcript": transcript,
+                    "summary": summary,
+                    "action_items": action_items,
+                    "key_decisions": decisions,
+                    "open_questions": questions,
+                    "rag_chain": rag_chain,
+                }
             st.session_state.pipeline_done = True
             progress_placeholder.success("✅ Analysis complete!")
             time.sleep(0.5)
@@ -482,49 +501,56 @@ if st.session_state.result:
     # ── RAG Chat ──────────────────────────────────────────────────────────────
     st.markdown('<div style="font-family:\'Syne\',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:1rem">💬 Chat with your Meeting</div>', unsafe_allow_html=True)
 
-    # Chat history display
-    if st.session_state.chat_history:
-        chat_html = '<div class="chat-container">'
-        for msg in st.session_state.chat_history:
-            if msg["role"] == "user":
-                chat_html += f"""
-                <div class="chat-msg" style="align-items:flex-end">
-                    <span class="chat-label user-label">You</span>
-                    <div class="chat-bubble user-bubble">{msg['content']}</div>
-                </div>"""
-            else:
-                chat_html += f"""
-                <div class="chat-msg" style="align-items:flex-start">
-                    <span class="chat-label bot-label">🤖 Assistant</span>
-                    <div class="chat-bubble bot-bubble">{msg['content']}</div>
-                </div>"""
-        chat_html += '</div>'
-        st.markdown(chat_html, unsafe_allow_html=True)
-    else:
+    # Chat history display / input controls
+    if not r.get("rag_chain"):
         st.markdown("""
         <div class="card" style="text-align:center;padding:2rem">
-            <div style="font-size:2rem;margin-bottom:0.5rem">💬</div>
-            <div style="color:var(--text-muted);font-size:0.85rem">Ask anything about your meeting transcript</div>
+            <div style="font-size:2rem;margin-bottom:0.5rem">⚠️</div>
+            <div style="color:var(--text-muted);font-size:0.85rem">Interactive chat is not available because no speech/transcript was detected in this meeting.</div>
         </div>""", unsafe_allow_html=True)
+    else:
+        if st.session_state.chat_history:
+            chat_html = '<div class="chat-container">'
+            for msg in st.session_state.chat_history:
+                if msg["role"] == "user":
+                    chat_html += f"""
+                    <div class="chat-msg" style="align-items:flex-end">
+                        <span class="chat-label user-label">You</span>
+                        <div class="chat-bubble user-bubble">{msg['content']}</div>
+                    </div>"""
+                else:
+                    chat_html += f"""
+                    <div class="chat-msg" style="align-items:flex-start">
+                        <span class="chat-label bot-label">🤖 Assistant</span>
+                        <div class="chat-bubble bot-bubble">{msg['content']}</div>
+                    </div>"""
+            chat_html += '</div>'
+            st.markdown(chat_html, unsafe_allow_html=True)
+        else:
+            st.markdown("""
+            <div class="card" style="text-align:center;padding:2rem">
+                <div style="font-size:2rem;margin-bottom:0.5rem">💬</div>
+                <div style="color:var(--text-muted);font-size:0.85rem">Ask anything about your meeting transcript</div>
+            </div>""", unsafe_allow_html=True)
 
-    # Chat input
-    chat_col1, chat_col2 = st.columns([5, 1], gap="small")
-    with chat_col1:
-        user_input = st.text_input("Your question", placeholder="What were the main decisions made?", label_visibility="collapsed")
-    with chat_col2:
-        send_btn = st.button("Send →", use_container_width=True)
+        # Chat input
+        chat_col1, chat_col2 = st.columns([5, 1], gap="small")
+        with chat_col1:
+            user_input = st.text_input("Your question", placeholder="What were the main decisions made?", label_visibility="collapsed")
+        with chat_col2:
+            send_btn = st.button("Send →", use_container_width=True)
 
-    if send_btn and user_input.strip():
-        with st.spinner("Thinking…"):
-            answer = ask_question(r["rag_chain"], user_input.strip())
-        st.session_state.chat_history.append({"role": "user",      "content": user_input.strip()})
-        st.session_state.chat_history.append({"role": "assistant", "content": answer})
-        st.rerun()
-
-    if st.session_state.chat_history:
-        if st.button("🗑️ Clear Chat", type="secondary"):
-            st.session_state.chat_history = []
+        if send_btn and user_input.strip():
+            with st.spinner("Thinking…"):
+                answer = ask_question(r["rag_chain"], user_input.strip())
+            st.session_state.chat_history.append({"role": "user",      "content": user_input.strip()})
+            st.session_state.chat_history.append({"role": "assistant", "content": answer})
             st.rerun()
+
+        if st.session_state.chat_history:
+            if st.button("🗑️ Clear Chat", type="secondary"):
+                st.session_state.chat_history = []
+                st.rerun()
 
 else:
     # Empty state

@@ -1,14 +1,8 @@
-# pyrefly: ignore [missing-import]
 from langchain_mistralai import ChatMistralAI
-# pyrefly: ignore [missing-import]
 from langchain_core.prompts import ChatPromptTemplate
-# pyrefly: ignore [missing-import]
 from langchain_core.output_parsers import StrOutputParser
-# pyrefly: ignore [missing-import]
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-# pyrefly: ignore [missing-import]
 from langchain_core.runnables import RunnablePassthrough, RunnableLambda
-
 import os 
 
 def get_llm():
@@ -58,7 +52,7 @@ def summarize(transcript : str) -> str:
 
     return combined_chain.invoke(combined)
 
-def generate_title(transcipt : str) -> str:
+def generate_title(transcript : str) -> str:
     llm = get_llm()
 
     
@@ -77,7 +71,7 @@ def generate_title(transcipt : str) -> str:
         |StrOutputParser()
     )
 
-    return title_chain.invoke(transcipt[:2000])
+    return title_chain.invoke(transcript[:2000])
 
 
 

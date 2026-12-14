@@ -1,3 +1,6 @@
+import static_ffmpeg
+static_ffmpeg.add_paths()
+
 from dotenv import load_dotenv
 from utils.audio_processor import process_input
 from core.transcriber import transcribe_all
@@ -13,8 +16,20 @@ def run_pipeline(source :str, language :str = "english") -> dict:
 
     chunks = process_input(source)
 
-    transcript = transcribe_all(chunks,language)
+    transcript = transcribe_all(chunks, language)
     print(f"raw transcription (first 300 characters ) {transcript[:300]}")
+
+    if not transcript.strip():
+        print("⚠️ No speech was detected in the audio source.")
+        return {
+            "title": "Untitled Meeting (No Speech Detected)",
+            "transcript": "[No speech detected]",
+            "summary": "No summary available because no speech was detected in the audio.",
+            "action_items": "No action items found.",
+            "key_decisions": "No key decisions found.",
+            "open_questions": "No open questions found.",
+            "rag_chain": None,
+        }
 
     title = generate_title(transcript)
 

@@ -1,8 +1,6 @@
-# pyrefly: ignore [missing-import]
 import whisper
 import os
 import requests
-# pyrefly: ignore [missing-import]
 from pydub import AudioSegment
 
 # Sarvam's sync STT-translate API rejects audio longer than 30s.

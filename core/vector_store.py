@@ -1,11 +1,9 @@
 import os 
+import shutil
 
 from langchain_community.vectorstores import Chroma
-# pyrefly: ignore [missing-import]
 from langchain_community.embeddings import HuggingFaceEmbeddings
-# pyrefly: ignore [missing-import]
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-# pyrefly: ignore [missing-import]
 from langchain_core.documents import Document
 
 CHROMA_DIR = "vector_db"
@@ -20,6 +18,7 @@ def get_embeddings():
 
 def build_vector_store(transcript : str)->Chroma:
     print("Building vector Store")
+    shutil.rmtree(CHROMA_DIR, ignore_errors=True)
 
     splitter = RecursiveCharacterTextSplitter(
         chunk_size = 500,
